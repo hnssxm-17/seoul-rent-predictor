@@ -87,8 +87,25 @@ def money(manwon):
     return f"{manwon:,}만원"
 
 
+# ───────────────────────── 기능 1: 월세 예측 ─────────────────────────
+def feature_rent_estimate(bundle):
+    print("\n=== 기능 1. 월세 예측 ===")
+    listing = ask_listing(bundle)
+    rent = predict_rent(bundle, listing)[0]
+    mae = bundle["test_mae"]
+    gu_info = bundle["gu_stats_last_full_year"].get(listing["gu"], {})
+    print(f"\n▶ 예상 월세: 약 {money(rent)}  (보증금 {money(listing['deposit'])})")
+    print(f"  모델 평균 오차 ±{mae:.0f}만원 → 대략 {money(max(5, rent - mae))} ~ {money(rent + mae)}")
+    if gu_info:
+        print(f"  참고: {bundle['stats_year']}년 {listing['gu']} 월세 중앙값 {money(gu_info['median_rent'])}, "
+              f"㎡당 {gu_info['median_rent_per_m2']:.2f}만원")
+    yearly = rent * 12
+    print(f"  1년 주거비(월세만): {money(yearly)}")
+
+
 # ───────────────────────── 메인 메뉴 ─────────────────────────
 MENU = [
+    ("월세 예측", feature_rent_estimate),
 ]
 
 
