@@ -104,7 +104,7 @@ def feature_rent_estimate(bundle):
 
 
 # ───────────────────────── 기능 2: 보증금-월세 트레이드오프 ─────────────────────────
-DEPOSIT_LEVELS = [500, 1000, 3000, 5000, 10000, 20000]
+DEPOSIT_LEVELS = [500, 1000, 3000, 5000, 10000, 15000, 20000]
 
 
 def feature_deposit_tradeoff(bundle):
