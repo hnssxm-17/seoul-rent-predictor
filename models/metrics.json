@@ -1,0 +1,102 @@
+{
+  "cleaning_log": [
+    [
+      "전체 계약",
+      2713421
+    ],
+    [
+      "월세 계약만",
+      1520302
+    ],
+    [
+      "갱신 계약 제외",
+      1256379
+    ],
+    [
+      "필수 값 결측 제거",
+      1205707
+    ],
+    [
+      "범위 밖 이상치 제거",
+      1188120
+    ]
+  ],
+  "train_rows": 950496,
+  "test_rows": 237624,
+  "comparison": [
+    {
+      "model": "LinearRegression",
+      "cv_r2_mean": 0.4757,
+      "cv_r2_std": 0.0061,
+      "cv_mae_mean": 28.92,
+      "seconds": 0.9
+    },
+    {
+      "model": "Ridge",
+      "cv_r2_mean": 0.4757,
+      "cv_r2_std": 0.0061,
+      "cv_mae_mean": 28.91,
+      "seconds": 0.8
+    },
+    {
+      "model": "RandomForest",
+      "cv_r2_mean": 0.7458,
+      "cv_r2_std": 0.0096,
+      "cv_mae_mean": 17.99,
+      "seconds": 38.0
+    },
+    {
+      "model": "GradientBoosting",
+      "cv_r2_mean": 0.7551,
+      "cv_r2_std": 0.0094,
+      "cv_mae_mean": 18.37,
+      "seconds": 89.7
+    },
+    {
+      "model": "HistGradientBoosting",
+      "cv_r2_mean": 0.7607,
+      "cv_r2_std": 0.0071,
+      "cv_mae_mean": 18.09,
+      "seconds": 5.5
+    }
+  ],
+  "tuning": {
+    "model": "HistGradientBoosting",
+    "best_params": {
+      "learning_rate": 0.05,
+      "max_iter": 500,
+      "max_leaf_nodes": 127
+    },
+    "cv_r2": 0.794,
+    "grid_size": 12
+  },
+  "final_test": {
+    "r2": 0.8506,
+    "mae": 14.86,
+    "mdape_pct": 16.6
+  },
+  "by_house_type": {
+    "아파트": {
+      "n": 65644,
+      "r2": 0.8698,
+      "mae": 23.03
+    },
+    "오피스텔": {
+      "n": 37868,
+      "r2": 0.8413,
+      "mae": 9.65
+    },
+    "연립다세대": {
+      "n": 48825,
+      "r2": 0.6993,
+      "mae": 14.9
+    },
+    "단독다가구": {
+      "n": 85287,
+      "r2": 0.5576,
+      "mae": 10.87
+    }
+  },
+  "fair_band_pct": 17,
+  "total_seconds": 413
+}
