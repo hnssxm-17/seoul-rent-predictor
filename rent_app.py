@@ -143,10 +143,37 @@ def feature_deposit_tradeoff(bundle):
     print("  ※ 보증금은 돌려받지 못할 위험도 있으니 전세보증보험 가입 여부를 꼭 확인하세요.")
 
 
+# ───────────────────────── 기능 3: 적정 가격 판정 ─────────────────────────
+def judge_price(actual, predicted, band):
+    gap = (actual - predicted) / predicted * 100
+    if gap > band:
+        return gap, "비싼 편 (overpriced)"
+    if gap < -band:
+        return gap, "저렴한 편 (good deal)"
+    return gap, "적정 (fair)"
+
+
+def feature_fair_price(bundle):
+    print("\n=== 기능 3. 이 매물, 적정 가격일까? ===")
+    listing = ask_listing(bundle)
+    actual = ask_number("매물의 실제 월세(만원)", 1, 1000)
+    predicted = predict_rent(bundle, listing)[0]
+    band = bundle["fair_band_pct"]
+    gap, verdict = judge_price(actual, predicted, band)
+    print(f"\n  실제 월세 {money(actual)} vs 모델 예측 {money(predicted)}  → 차이 {gap:+.1f}%")
+    print(f"▶ 판정: {verdict}")
+    print(f"  (기준: 예측 대비 ±{band:.0f}% 이내면 적정. 이 폭은 모델의 일반적인 오차율에서 정했습니다)")
+    if gap > band:
+        print("  협상 팁: 같은 조건 예측값을 근거로 월세 인하나 관리비 포함을 요청해 보세요.")
+    elif gap < -band:
+        print("  주의: 시세보다 많이 싸면 반지하·누수·근저당 등 숨은 이유가 없는지 확인하세요.")
+
+
 # ───────────────────────── 메인 메뉴 ─────────────────────────
 MENU = [
     ("월세 예측", feature_rent_estimate),
     ("보증금-월세 트레이드오프", feature_deposit_tradeoff),
+    ("적정 가격 판정", feature_fair_price),
 ]
 
 
