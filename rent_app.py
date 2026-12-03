@@ -169,11 +169,40 @@ def feature_fair_price(bundle):
         print("  주의: 시세보다 많이 싸면 반지하·누수·근저당 등 숨은 이유가 없는지 확인하세요.")
 
 
+# ───────────────────────── 추가: 학생 예산 맞춤 자치구 찾기 ─────────────────────────
+def feature_student_budget(bundle):
+    print("\n=== 추가 기능. 내 예산으로 살 수 있는 자치구 찾기 ===")
+    budget = ask_number("월세 예산(만원)", 5, 500, default=50)
+    deposit = ask_number("가진 보증금(만원)", 0, 100_000, default=1000)
+    area = ask_number("최소 면적(㎡)", 8, 200, default=20)
+    print("[주택 유형]")
+    house_type = ask_choice("주택 유형", bundle["house_types"])
+
+    rows = [{"gu": gu, "house_type": house_type, "area_m2": area, "deposit": deposit,
+             "floor": 3 if house_type != "단독다가구" else None, "building_age": 15}
+            for gu in bundle["gu_list"]]
+    preds = [predict_rent(bundle, r)[0] for r in rows]
+    table = sorted(zip(bundle["gu_list"], preds), key=lambda t: t[1])
+
+    ok = [(gu, p) for gu, p in table if p <= budget]
+    print(f"\n{house_type} {area:.0f}㎡, 보증금 {money(deposit)}, 15년 차 건물 기준 예상 월세")
+    for gu, p in table:
+        mark = "✔" if p <= budget else " "
+        print(f"  {mark} {gu:<5} {money(p):>8}")
+    if ok:
+        print(f"▶ 예산 {money(budget)} 안에 드는 자치구 {len(ok)}곳: " + ", ".join(g for g, _ in ok))
+    else:
+        cheapest = table[0]
+        print(f"▶ 예산 안에 드는 자치구가 없습니다. 가장 저렴한 곳은 {cheapest[0]} "
+              f"({money(cheapest[1])}). 면적을 줄이거나 보증금을 늘려 보세요.")
+
+
 # ───────────────────────── 메인 메뉴 ─────────────────────────
 MENU = [
     ("월세 예측", feature_rent_estimate),
     ("보증금-월세 트레이드오프", feature_deposit_tradeoff),
     ("적정 가격 판정", feature_fair_price),
+    ("학생 예산 맞춤 자치구 찾기", feature_student_budget),
 ]
 
 
