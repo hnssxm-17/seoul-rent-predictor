@@ -103,9 +103,50 @@ def feature_rent_estimate(bundle):
     print(f"  1년 주거비(월세만): {money(yearly)}")
 
 
+# ───────────────────────── 기능 2: 보증금-월세 트레이드오프 ─────────────────────────
+DEPOSIT_LEVELS = [500, 1000, 3000, 5000, 10000, 20000]
+
+
+def feature_deposit_tradeoff(bundle):
+    print("\n=== 기능 2. 보증금을 올리면 월세가 얼마나 줄까? ===")
+    listing = ask_listing(bundle, ask_deposit=False)
+    rents = predict_rent(bundle, listing, DEPOSIT_LEVELS)
+
+    # 트리 모델은 보증금 구간 사이에서 계단처럼 움직일 수 있어,
+    # 보증금이 늘수록 월세가 늘지 않도록 단조 감소로 보정한다.
+    for i in range(1, len(rents)):
+        rents[i] = min(rents[i], rents[i - 1])
+
+    base_dep, base_rent = DEPOSIT_LEVELS[0], rents[0]
+    print("  (실거래 데이터에서는 보증금 수천만원까지는 월세 차이가 작고, 1억 이상 '반전세'부터 크게 줄어듭니다)")
+    print(f"\n{'보증금':>10} | {'예상 월세':>10} | {'월 절약':>8} | {'전환율(연)':>9}")
+    print("-" * 50)
+    for dep, rent in zip(DEPOSIT_LEVELS, rents):
+        saved = base_rent - rent
+        extra = dep - base_dep
+        # 전월세 전환율 = (줄어든 월세 × 12) ÷ (늘어난 보증금) × 100
+        rate = f"{saved * 12 / extra * 100:>8.1f}%" if extra > 0 else f"{'-':>9}"
+        print(f"{money(dep):>10} | {money(rent):>10} | {money(saved):>8} | {rate}")
+
+    savings_rate = ask_number("\n지금 예금·적금 연이율(%)", 0, 20, default=3.0)
+    best = None
+    for dep, rent in zip(DEPOSIT_LEVELS[1:], rents[1:]):
+        rate = (base_rent - rent) * 12 / (dep - base_dep) * 100
+        if rate > savings_rate:
+            best = dep
+    if best:
+        print(f"▶ 보증금 {money(best)}까지는 은행 이자({savings_rate}%)보다 월세 절약이 큽니다. "
+              "여유 자금이 있다면 보증금을 올리는 편이 유리해요.")
+    else:
+        print(f"▶ 보증금을 올려도 절약 효과가 이자율({savings_rate}%)보다 작습니다. "
+              "보증금은 낮게, 남는 돈은 예금에 두는 편이 낫습니다.")
+    print("  ※ 보증금은 돌려받지 못할 위험도 있으니 전세보증보험 가입 여부를 꼭 확인하세요.")
+
+
 # ───────────────────────── 메인 메뉴 ─────────────────────────
 MENU = [
     ("월세 예측", feature_rent_estimate),
+    ("보증금-월세 트레이드오프", feature_deposit_tradeoff),
 ]
 
 
